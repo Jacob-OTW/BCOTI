@@ -509,6 +509,8 @@ void app_main(void) {
     bool wifi_en = (gpio_get_level(MULTI_BTN) == 0) || (stored.first_boot);
     ESP_LOGI(TAG, "Wifi: %d, stored: %d", (int)wifi_en, stored.first_boot);
 
+    ESP_LOGI(TAG, "Varaint is %d", cam.variant.sensor_width);
+
     if (wifi_en) {
         ESP_ERROR_CHECK(esp_netif_init());
         ESP_ERROR_CHECK(esp_event_loop_create_default());
@@ -564,4 +566,13 @@ void app_main(void) {
     gpio_install_isr_service(0);
 
     gpio_isr_handler_add(MULTI_BTN, button_isr_handler, NULL);
+
+    // Some cores come with strange parameters for the algo, and will flash when zooming. Doing it once here, instead of for every mod-swap
+    if (stored.alignment.flip_mode != No_Flip) {
+        Mini2_set_centre_zoom(&cam, 10);
+        Mini2_set_flip_mode(&cam, stored.alignment.flip_mode);
+    } else {
+        Mini2_set_flip_mode(&cam, No_Flip);
+        Mini2_set_point_zoom(&cam, stored.alignment.zoom_x, stored.alignment.zoom_y, stored.alignment.zoom);
+    }
 }

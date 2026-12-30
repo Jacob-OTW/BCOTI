@@ -262,20 +262,6 @@ esp_err_t Mini2_Background_Correction(Mini2_t* cam) {
 }
 
 void Mini2_apply_preset(Mini2_t* cam, value_preset_t* preset, alignment_preset_t* alignment, bool seem_less) {
-    esp_err_t err;
-    
-    /*
-    if (!seem_less) {
-        enum AnalogVideoFormat format;
-        err = Mini2_get_analog_video_format(cam, &format);
-        if (err == ESP_OK && format == alignment->av_format) {
-            ESP_LOGI(Mini2_TAG, "Format already matches, no need to send again.");
-        } else {
-            Mini2_set_analog_video_format(cam, PAL);
-        }
-    }
-    */
-
     Mini2_set_scene_mode(cam, preset->scene_mode);
     // Mini2_set_brightness(cam, preset->brightness); // Brightness is handeld seperatly for BCOTI
     Mini2_set_contrast(cam, preset->contrast);
@@ -284,20 +270,4 @@ void Mini2_apply_preset(Mini2_t* cam, value_preset_t* preset, alignment_preset_t
     Mini2_set_burn_protection(cam, true);
     Mini2_set_auto_shutter(cam, true);
     Mini2_set_color_pallet(cam, WHOT);
-
-    Mini2_set_flip_mode(cam, alignment->flip_mode);
-    if (alignment->flip_mode == No_Flip) {
-        Mini2_set_centre_zoom(cam, 10);
-    }
-
-    vTaskDelay(pdMS_TO_TICKS(250));
-
-    for (int i=0; i<3; i++) { // Newer Cam modules seem to have an issue with getting the command, but not applying it, resending insures that is does.
-        if (alignment->flip_mode == No_Flip) {
-            Mini2_set_point_zoom(cam, alignment->zoom_x, alignment->zoom_y, alignment->zoom);
-        } else {
-            Mini2_set_flip_mode(cam, alignment->flip_mode);
-        }
-        vTaskDelay(pdMS_TO_TICKS(50));
-    }
 }
